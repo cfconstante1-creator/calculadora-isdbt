@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISDB-T Calc Móvil</title>
+    <style>
+        :root {
+            --primary: #1976d2;
+            --bg: #f5f7fa;
+            --card-bg: #ffffff;
+            --error: #d32f2f;
+        }
+
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; 
+            background-color: var(--bg); 
+            margin: 0; 
+            padding: 15px; 
+            color: #333;
+        }
+
+        .container { max-width: 600px; margin: auto; }
+
+        h1 { text-align: center; color: var(--primary); font-size: 1.5rem; margin-bottom: 5px; }
+        .subtitle { text-align: center; font-size: 0.8rem; color: #666; margin-bottom: 20px; }
+
+        /* Estilos de Configuración Global */
+        .global-config {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        select, input {
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            background: #fff;
+        }
+
+        /* Estilos de las Capas (Tarjetas) */
+        .capa-card {
+            background: var(--card-bg);
+            padding: 15px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            border-left: 6px solid var(--primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .capa-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .capa-title { font-weight: bold; font-size: 1.2rem; }
+
+        .grid-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .input-box { display: flex; flex-direction: column; }
+        .input-box label { font-size: 0.75rem; color: #777; margin-bottom: 4px; }
+
+        .resultado-capa {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px dashed #eee;
+            text-align: right;
+            font-weight: bold;
+            color: var(--primary);
+        }
+
+        /* Footer Total */
+        .footer-total {
+            background: var(--primary);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+            position: sticky;
+            bottom: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+
+        .total-val { font-size: 1.8rem; display: block; font-weight: bold; }
+
+        /* Alerta de Error */
+        #error-box {
+            background: var(--error);
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            margin-bottom: 15px;
+            display: none;
+            font-weight: bold;
+            animation: shake 0.3s;
+        }
+
+        @keyframes shake {
+            0% { transform: translateX(0); }
+            25% { transform: translateX(5px); }
+            50% { transform: translateX(-5px); }
+            100% { transform: translateX(0); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Calculadora ISDB-T</h1>
+    <div class="subtitle">Factor RS(204,188) | Límite 13 Segmentos</div>
+
+    <div id="error-box">⚠️ LA SUMA EXCEDE 13 SEGMENTOS</div>
+
+    <div class="global-config">
+        <div class="input-box">
+            <label>INTERVALO DE GUARDA</label>
+            <select id="guarda" onchange="calcularTodo()">
+                <option value="0.25">1/4</option>
+                <option value="0.125">1/8</option>
+                <option value="0.0625">1/16</option>
+                <option value="0.03125">1/32</option>
+            </select>
+        </div>
+        <div style="text-align: right;">
+            <label style="font-size: 0.75rem; color: #777;">SEGMENTOS</label><br>
+            <span id="totalSeg" style="font-weight: bold; font-size: 1.2rem;">13</span>/13
+        </div>
+    </div>
+
+    <div class="capa-card" style="border-left-color: #4caf50;">
+        <div class="capa-header">
+            <span class="capa-title" style="color: #4caf50;">CAPA A</span>
+            <input type="number" id="segA" value="1" min="0" max="13" oninput="validarYCalcular()">
+        </div>
+        <div class="grid-inputs">
+            <div class="input-box">
+                <label>MODULACIÓN</label>
+                <select id="modA" onchange="calcularTodo()">
+                    <option value="2">QPSK</option>
+                    <option value="4">16QAM</option>
+                    <option value="6">64QAM</option>
+                </select>
+            </div>
+            <div class="input-box">
+                <label>CÓDIGO (Rc)</label>
+                <select id="rcA" onchange="calcularTodo()">
+                    <option value="0.5">1/2</option>
+                    <option value="0.6666">2/3</option>
+                    <option value="0.75">3/4</option>
+                    <option value="0.8333">5/6</option>
+                    <option value="0.875">7/8</option>
+                </select>
+            </div>
+        </div>
+        <div class="resultado-capa">Capa A: <span id="resA">0.000</span> Mbps</div>
+    </div>
+
+    <div class="capa-card" style="border-left-color: #2196f3;">
+        <div class="capa-header">
+            <span class="capa-title" style="color: #2196f3;">CAPA B</span>
+            <input type="number" id="segB" value="12" min="0" max="13" oninput="validarYCalcular()">
+        </div>
+        <div class="grid-inputs">
+            <div class="input-box">
+                <label>MODULACIÓN</label>
+                <select id="modB" onchange="calcularTodo()">
+                    <option value="2">QPSK</option>
+                    <option value="4" selected>16QAM</option>
+                    <option value="6">64QAM</option>
+                </select>
+            </div>
+            <div class="input-box">
+                <label>CÓDIGO (Rc)</label>
+                <select id="rcB" onchange="calcularTodo()">
+                    <option value="0.5">1/2</option>
+                    <option value="0.6666">2/3</option>
+                    <option value="0.75" selected>3/4</option>
+                    <option value="0.8333">5/6</option>
+                    <option value="0.875">7/8</option>
+                </select>
+            </div>
+        </div>
+        <div class="resultado-capa">Capa B: <span id="resB">0.000</span> Mbps</div>
+    </div>
+
+    <div class="capa-card" style="border-left-color: #ff9800;">
+        <div class="capa-header">
+            <span class="capa-title" style="color: #ff9800;">CAPA C</span>
+            <input type="number" id="segC" value="0" min="0" max="13" oninput="validarYCalcular()">
+        </div>
+        <div class="grid-inputs">
+            <div class="input-box">
+                <label>MODULACIÓN</label>
+                <select id="modC" onchange="calcularTodo()">
+                    <option value="2">QPSK</option>
+                    <option value="4">16QAM</option>
+                    <option value="6" selected>64QAM</option>
+                </select>
+            </div>
+            <div class="input-box">
+                <label>CÓDIGO (Rc)</label>
+                <select id="rcC" onchange="calcularTodo()">
+                    <option value="0.5">1/2</option>
+                    <option value="0.6666">2/3</option>
+                    <option value="0.75">3/4</option>
+                    <option value="0.8333">5/6</option>
+                    <option value="0.875" selected>7/8</option>
+                </select>
+            </div>
+        </div>
+        <div class="resultado-capa">Capa C: <span id="resC">0.000</span> Mbps</div>
+    </div>
+
+    <div class="footer-total">
+        <span style="font-size: 0.8rem; opacity: 0.9;">TASA TOTAL</span>
+        <span class="total-val"><span id="totalRb">0.000</span> Mbps</span>
+    </div>
+</div>
+
+<script>
+function validarYCalcular() {
+    const sA = parseInt(document.getElementById('segA').value) || 0;
+    const sB = parseInt(document.getElementById('segB').value) || 0;
+    const sC = parseInt(document.getElementById('segC').value) || 0;
+    const suma = sA + sB + sC;
+    
+    const errorBox = document.getElementById('error-box');
+    const totalSegTxt = document.getElementById('totalSeg');
+    totalSegTxt.innerText = suma;
+
+    if (suma > 13) {
+        errorBox.style.display = 'block';
+        totalSegTxt.style.color = 'red';
+        document.getElementById('totalRb').innerText = "---";
+    } else {
+        errorBox.style.display = 'none';
+        totalSegTxt.style.color = '#333';
+        calcularTodo();
+    }
+}
+
+function calcularCapa(idSeg, idMod, idRc) {
+    const n = parseInt(document.getElementById(idSeg).value) || 0;
+    if (n === 0) return 0;
+
+    const log2M = parseInt(document.getElementById(idMod).value);
+    const Rc = parseFloat(document.getElementById(idRc).value);
+    const alfa = parseFloat(document.getElementById('guarda').value);
+    
+    // Formula ISDB-T con RS(204,188)
+    const Rb = (8 / 21) * (188 / 204) * (Rc * log2M / (1 + alfa)) * n;
+    return Rb;
+}
+
+function calcularTodo() {
+    const rbA = calcularCapa('segA', 'modA', 'rcA');
+    const rbB = calcularCapa('segB', 'modB', 'rcB');
+    const rbC = calcularCapa('segC', 'modC', 'rcC');
+    
+    document.getElementById('resA').innerText = rbA.toFixed(3);
+    document.getElementById('resB').innerText = rbB.toFixed(3);
+    document.getElementById('resC').innerText = rbC.toFixed(3);
+    document.getElementById('totalRb').innerText = (rbA + rbB + rbC).toFixed(3);
+}
+
+validarYCalcular();
+</script>
+
+</body>
+</html>
