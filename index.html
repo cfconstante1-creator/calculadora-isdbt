@@ -25,7 +25,6 @@
         h1 { text-align: center; color: var(--primary); font-size: 1.5rem; margin-bottom: 5px; }
         .subtitle { text-align: center; font-size: 0.8rem; color: #666; margin-bottom: 20px; }
 
-        /* Estilos de Configuración Global */
         .global-config {
             background: var(--card-bg);
             padding: 15px;
@@ -45,7 +44,6 @@
             background: #fff;
         }
 
-        /* Estilos de las Capas (Tarjetas) */
         .capa-card {
             background: var(--card-bg);
             padding: 15px;
@@ -76,7 +74,6 @@
             color: var(--primary);
         }
 
-        /* Footer Total */
         .footer-total {
             background: var(--primary);
             color: white;
@@ -90,7 +87,6 @@
 
         .total-val { font-size: 1.8rem; display: block; font-weight: bold; }
 
-        /* Alerta de Error */
         #error-box {
             background: var(--error);
             color: white;
@@ -122,7 +118,7 @@
     <div class="global-config">
         <div class="input-box">
             <label>INTERVALO DE GUARDA</label>
-            <select id="guarda" onchange="calcularTodo()">
+            <select id="guarda" onchange="validarYCalcular()">
                 <option value="0.25">1/4</option>
                 <option value="0.125">1/8</option>
                 <option value="0.0625">1/16</option>
@@ -138,12 +134,12 @@
     <div class="capa-card" style="border-left-color: #4caf50;">
         <div class="capa-header">
             <span class="capa-title" style="color: #4caf50;">CAPA A</span>
-            <input type="number" id="segA" value="1" min="0" max="13" oninput="validarYCalcular()">
+            <input type="number" id="segA" value="1" min="0" oninput="validarYCalcular()">
         </div>
         <div class="grid-inputs">
             <div class="input-box">
                 <label>MODULACIÓN</label>
-                <select id="modA" onchange="calcularTodo()">
+                <select id="modA" onchange="validarYCalcular()">
                     <option value="2">QPSK</option>
                     <option value="4">16QAM</option>
                     <option value="6">64QAM</option>
@@ -151,7 +147,7 @@
             </div>
             <div class="input-box">
                 <label>CÓDIGO (Rc)</label>
-                <select id="rcA" onchange="calcularTodo()">
+                <select id="rcA" onchange="validarYCalcular()">
                     <option value="0.5">1/2</option>
                     <option value="0.6666">2/3</option>
                     <option value="0.75">3/4</option>
@@ -166,12 +162,12 @@
     <div class="capa-card" style="border-left-color: #2196f3;">
         <div class="capa-header">
             <span class="capa-title" style="color: #2196f3;">CAPA B</span>
-            <input type="number" id="segB" value="12" min="0" max="13" oninput="validarYCalcular()">
+            <input type="number" id="segB" value="12" min="0" oninput="validarYCalcular()">
         </div>
         <div class="grid-inputs">
             <div class="input-box">
                 <label>MODULACIÓN</label>
-                <select id="modB" onchange="calcularTodo()">
+                <select id="modB" onchange="validarYCalcular()">
                     <option value="2">QPSK</option>
                     <option value="4" selected>16QAM</option>
                     <option value="6">64QAM</option>
@@ -179,7 +175,7 @@
             </div>
             <div class="input-box">
                 <label>CÓDIGO (Rc)</label>
-                <select id="rcB" onchange="calcularTodo()">
+                <select id="rcB" onchange="validarYCalcular()">
                     <option value="0.5">1/2</option>
                     <option value="0.6666">2/3</option>
                     <option value="0.75" selected>3/4</option>
@@ -194,12 +190,12 @@
     <div class="capa-card" style="border-left-color: #ff9800;">
         <div class="capa-header">
             <span class="capa-title" style="color: #ff9800;">CAPA C</span>
-            <input type="number" id="segC" value="0" min="0" max="13" oninput="validarYCalcular()">
+            <input type="number" id="segC" value="0" min="0" oninput="validarYCalcular()">
         </div>
         <div class="grid-inputs">
             <div class="input-box">
                 <label>MODULACIÓN</label>
-                <select id="modC" onchange="calcularTodo()">
+                <select id="modC" onchange="validarYCalcular()">
                     <option value="2">QPSK</option>
                     <option value="4">16QAM</option>
                     <option value="6" selected>64QAM</option>
@@ -207,7 +203,7 @@
             </div>
             <div class="input-box">
                 <label>CÓDIGO (Rc)</label>
-                <select id="rcC" onchange="calcularTodo()">
+                <select id="rcC" onchange="validarYCalcular()">
                     <option value="0.5">1/2</option>
                     <option value="0.6666">2/3</option>
                     <option value="0.75">3/4</option>
@@ -227,11 +223,25 @@
 
 <script>
 function validarYCalcular() {
-    const sA = parseInt(document.getElementById('segA').value) || 0;
-    const sB = parseInt(document.getElementById('segB').value) || 0;
-    const sC = parseInt(document.getElementById('segC').value) || 0;
-    const suma = sA + sB + sC;
-    
+    const ids = ['segA', 'segB', 'segC'];
+    let suma = 0;
+
+    ids.forEach(id => {
+        const input = document.getElementById(id);
+        
+        // 1. Si hay letras, espacios o está vacío, lo tratamos como 0
+        let val = parseInt(input.value);
+        if (isNaN(val)) val = 0;
+
+        // 2. No permite bajar de 0 (si es negativo, lo bloquea en 0)
+        if (val < 0) {
+            val = 0;
+            input.value = 0;
+        }
+
+        suma += val;
+    });
+
     const errorBox = document.getElementById('error-box');
     const totalSegTxt = document.getElementById('totalSeg');
     totalSegTxt.innerText = suma;
@@ -240,6 +250,8 @@ function validarYCalcular() {
         errorBox.style.display = 'block';
         totalSegTxt.style.color = 'red';
         document.getElementById('totalRb').innerText = "---";
+        // Aun así calculamos las capas individuales para que se vea el error por capa
+        actualizarTextosCapas();
     } else {
         errorBox.style.display = 'none';
         totalSegTxt.style.color = '#333';
@@ -248,16 +260,20 @@ function validarYCalcular() {
 }
 
 function calcularCapa(idSeg, idMod, idRc) {
-    const n = parseInt(document.getElementById(idSeg).value) || 0;
-    if (n === 0) return 0;
+    let n = parseInt(document.getElementById(idSeg).value);
+    if (isNaN(n) || n <= 0) return 0;
 
     const log2M = parseInt(document.getElementById(idMod).value);
     const Rc = parseFloat(document.getElementById(idRc).value);
     const alfa = parseFloat(document.getElementById('guarda').value);
     
-    // Formula ISDB-T con RS(204,188)
-    const Rb = (8 / 21) * (188 / 204) * (Rc * log2M / (1 + alfa)) * n;
-    return Rb;
+    return (8 / 21) * (188 / 204) * (Rc * log2M / (1 + alfa)) * n;
+}
+
+function actualizarTextosCapas() {
+    document.getElementById('resA').innerText = calcularCapa('segA', 'modA', 'rcA').toFixed(3);
+    document.getElementById('resB').innerText = calcularCapa('segB', 'modB', 'rcB').toFixed(3);
+    document.getElementById('resC').innerText = calcularCapa('segC', 'modC', 'rcC').toFixed(3);
 }
 
 function calcularTodo() {
@@ -265,9 +281,7 @@ function calcularTodo() {
     const rbB = calcularCapa('segB', 'modB', 'rcB');
     const rbC = calcularCapa('segC', 'modC', 'rcC');
     
-    document.getElementById('resA').innerText = rbA.toFixed(3);
-    document.getElementById('resB').innerText = rbB.toFixed(3);
-    document.getElementById('resC').innerText = rbC.toFixed(3);
+    actualizarTextosCapas();
     document.getElementById('totalRb').innerText = (rbA + rbB + rbC).toFixed(3);
 }
 
